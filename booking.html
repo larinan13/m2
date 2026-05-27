@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Тихий дворик - Бронирование номера</title>
+    <link rel="stylesheet" href="css/style2.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-content">
+        <h1>🏨 ТИХИЙ ДВОРИК</h1>
+        <div class="slogan">Уют, где оживают воспоминания</div>
+    </div>
+</header>
+
+<div class="main-container">
+    <a href="index.html" class="back-link" style="padding: 5px;">← Вернуться к выбору номеров</a>
+    <div class="booking-card">
+        <h2>📋 Бронирование номера</h2>
+        <div id="roomPreview" class="room-info">
+            <!-- динамически подставится информация о номере -->
+        </div>
+        
+                <form id="bookingForm" class="booking-form">
+            <div class="form-row">
+                <label>Имя *</label>
+                <input type="text" id="firstName" placeholder="Анна">
+                <div class="error-msg" id="firstNameError"></div>
+            </div>
+            <div class="form-row">
+                <label>Фамилия *</label>
+                <input type="text" id="lastName" placeholder="Иванова">
+                <div class="error-msg" id="lastNameError"></div>
+            </div>
+            <div class="form-row">
+                <label>Телефон *</label>
+                <input type="tel" id="phone" placeholder="+7(999)123-45-67">
+                <div class="error-msg" id="phoneError"></div>
+            </div>
+            <div class="form-row">
+                <label>E-mail *</label>
+                <input type="email" id="email" placeholder="example@domain.ru">
+                <div class="error-msg" id="emailError"></div>
+            </div>
+            <div class="form-row">
+                <label>Дата заезда *</label>
+                <div class="date-input-wrapper">
+                    <input type="date" id="checkinDate" required>
+                </div>
+                <div class="error-msg" id="checkinError"></div>
+            </div>
+            <div class="form-row">
+                <label>Дата выезда *</label>
+                <div class="date-input-wrapper">
+                    <input type="date" id="checkoutDate" required>
+                </div>
+                <div class="error-msg" id="checkoutError"></div>
+            </div>
+            <button type="submit">Отправить заявку</button>
+        </form>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="contacts-block">
+            <h4>📞 Контакты</h4>
+            <p>📍 Адрес: г. Новосибирск, ул. Пушкина, д. 4</p>
+            <p>📞 Телефон: +7(495)123-45-67</p>
+            <p>✉️ E-mail: booking@tihiy-dvorik.ru</p>
+        </div>
+        <div class="worktime">
+            <h4>🕒 Режим работы</h4>
+            <p>Ежедневно: 09:00 – 21:00</p>
+        </div>
+    </div>
+    <div class="footer-copy">© 2026 Отель «Тихий дворик»</div>
+</footer>
+
+<script>
+    // Получаем данные номера из URL
+    function getRoomFromURL() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomParam = urlParams.get('room');
+        if (roomParam) {
+            try {
+                return JSON.parse(decodeURIComponent(roomParam));
+            } catch(e) { return null; }
+        }
+        return null;
+    }
+
+    const room = getRoomFromURL();
+    const previewDiv = document.getElementById('roomPreview');
+    if (room) {
+        previewDiv.innerHTML = `
+            <div>🏷️ <span>${room.category}</span></div>
+            <div>💰 <span>${room.price.toLocaleString()} ₽</span> / сутки</div>
+            <div>⭐ Удобства: ${room.features.slice(0,3).join(', ')}</div>
+        `;
+    } else {
+        previewDiv.innerHTML = `<div>⚠️ Информация о номере недоступна, но вы можете оставить заявку.</div>`;
+    }
+
+    // ---------- Вспомогательные функции для дат ----------
+    function getTodayDate() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return today;
+    }
+
+    function getMaxDate() {
+        const max = new Date();
+        max.setHours(0, 0, 0, 0);
+        max.setFullYear(max.getFullYear() + 2);
+        return max;
+    }
+
+    function formatDateToInput(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function formatDateToDisplay(dateStr) {
+        if (!dateStr) return '';
+        const [year, month, day] = dateStr.split('-');
+        return `${day}.${month}.${year}`;
+    }
+
+    function parseDateFromInput(dateStr) {
+        if (!dateStr) return null;
+        const [year, month, day] = dateStr.split('-');
+        return new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+    }
+
+    function isDateBeforeToday(date) {
+        const today = getTodayDate();
+        return date < today;
+    }
+
+    function isDateAfterMax(date) {
+        const maxDate = getMaxDate();
+        return date > maxDate;
+    }
+
+    function isCheckoutBeforeCheckin(checkinDate, checkoutDate) {
+        return checkoutDate <= checkinDate;
+    }
+
+    // Настройка календарей
+    const checkinInput = document.getElementById('checkinDate');
+    const checkoutInput = document.getElementById('checkoutDate');
+    
+    // Устанавливаем минимальную и максимальную даты
+    const today = getTodayDate();
+    const maxDate = getMaxDate();
+    const todayStr = formatDateToInput(today);
+    const maxDateStr = formatDateToInput(maxDate);
+    
+    checkinInput.min = todayStr;
+    checkinInput.max = maxDateStr;
+    checkoutInput.min = todayStr;
+    checkoutInput.max = maxDateStr;
+
+    // При изменении даты заезда обновляем минимальную дату выезда
+    checkinInput.addEventListener('change', function() {
+        const checkinDate = parseDateFromInput(checkinInput.value);
+        if (checkinDate) {
+            // Дата выезда не может быть раньше или равна дате заезда
+            const minCheckout = new Date(checkinDate);
+            minCheckout.setDate(minCheckout.getDate() + 1);
+            
+            // Минимальная дата выезда не может быть позже максимальной
+            const finalMinCheckout = minCheckout > maxDate ? maxDate : minCheckout;
+            checkoutInput.min = formatDateToInput(finalMinCheckout);
+            
+            // Если текущая дата выезда меньше новой минимальной, очищаем её
+            const currentCheckout = parseDateFromInput(checkoutInput.value);
+            if (currentCheckout && currentCheckout <= checkinDate) {
+                checkoutInput.value = '';
+            }
+            
+            // Дополнительная проверка на максимальную дату
+            if (checkinDate > maxDate) {
+                document.getElementById('checkinError').innerText = 'Дата заезда не может быть позже чем через 2 года';
+                checkinInput.value = '';
+            }
+        }
+    });
+
+    // Валидация выезда
+    checkoutInput.addEventListener('change', function() {
+        const checkoutDate = parseDateFromInput(checkoutInput.value);
+        const checkinDate = parseDateFromInput(checkinInput.value);
+        
+        if (checkoutDate && checkoutDate > maxDate) {
+            document.getElementById('checkoutError').innerText = 'Дата выезда не может быть позже чем через 2 года';
+            checkoutInput.value = '';
+        } else if (checkinDate && checkoutDate && checkoutDate <= checkinDate) {
+            document.getElementById('checkoutError').innerText = 'Дата выезда должна быть позже даты заезда';
+            checkoutInput.value = '';
+        } else {
+            document.getElementById('checkoutError').innerText = '';
+        }
+    });
+
+    // ---------- Валидация имени и фамилии (кириллица, пробелы, точки, тире) ----------
+    function validateName(value, fieldName) {
+        const regex = /^[А-Яа-яЁё\s\.\-]+$/;
+        if (!value.trim()) return `${fieldName} обязательно для заполнения`;
+        if (!regex.test(value.trim())) return `${fieldName} может содержать только кириллицу, пробелы, точки и тире`;
+        return '';
+    }
+
+    // Валидация телефона: +7(ХХХ)ХХХ-ХХ-ХХ
+    function validatePhone(phone) {
+        const phoneRegex = /^\+7\(\d{3}\)\d{3}-\d{2}-\d{2}$/;
+        if (!phone.trim()) return 'Телефон обязателен';
+        if (!phoneRegex.test(phone.trim())) return 'Формат должен быть +7(ХХХ)ХХХ-ХХ-ХХ';
+        return '';
+    }
+
+    // Валидация email
+    function validateEmail(email) {
+        const emailRegex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+        if (!email.trim()) return 'E-mail обязателен';
+        if (!emailRegex.test(email.trim())) return 'Введите корректный email (name@domain.ru)';
+        return '';
+    }
+
+    // Валидация дат (с проверкой на сегодняшнюю дату и на 2 года вперед)
+    function validateDates(checkinDateObj, checkoutDateObj) {
+        const todayDate = getTodayDate();
+        const maxDateLimit = getMaxDate();
+        
+        if (!checkinDateObj) return 'Дата заезда обязательна';
+        if (isDateBeforeToday(checkinDateObj)) return 'Дата заезда не может быть раньше сегодняшнего дня';
+        if (isDateAfterMax(checkinDateObj)) return 'Дата заезда не может быть позже чем через 2 года';
+        
+        if (!checkoutDateObj) return 'Дата выезда обязательна';
+        if (isDateBeforeToday(checkoutDateObj)) return 'Дата выезда не может быть раньше сегодняшнего дня';
+        if (isDateAfterMax(checkoutDateObj)) return 'Дата выезда не может быть позже чем через 2 года';
+        
+        if (isCheckoutBeforeCheckin(checkinDateObj, checkoutDateObj)) {
+            return 'Дата выезда должна быть позже даты заезда';
+        }
+        
+        return '';
+    }
+
+    function showSuccessMessage(text) {
+        const toast = document.createElement('div');
+        toast.className = 'success-toast';
+        toast.innerText = text || '✅ Заявка успешно отправлена! Мы свяжемся с вами.';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    const form = document.getElementById('bookingForm');
+    
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const checkinDateStr = document.getElementById('checkinDate').value;
+        const checkoutDateStr = document.getElementById('checkoutDate').value;
+
+        // Валидация имени и фамилии
+        const firstNameErr = validateName(firstName, 'Имя');
+        const lastNameErr = validateName(lastName, 'Фамилия');
+        const phoneErr = validatePhone(phone);
+        const emailErr = validateEmail(email);
+        
+        // Валидация дат с объектами Date
+        const checkinDateObj = checkinDateStr ? parseDateFromInput(checkinDateStr) : null;
+        const checkoutDateObj = checkoutDateStr ? parseDateFromInput(checkoutDateStr) : null;
+        const datesErr = validateDates(checkinDateObj, checkoutDateObj);
+        
+        // Отображение ошибок
+        document.getElementById('firstNameError').innerText = firstNameErr;
+        document.getElementById('lastNameError').innerText = lastNameErr;
+        document.getElementById('phoneError').innerText = phoneErr;
+        document.getElementById('emailError').innerText = emailErr;
+        
+        // Отдельные ошибки для дат
+        if (!checkinDateStr) {
+            document.getElementById('checkinError').innerText = 'Дата заезда обязательна';
+        } else if (checkinDateObj && isDateBeforeToday(checkinDateObj)) {
+            document.getElementById('checkinError').innerText = 'Дата заезда не может быть раньше сегодняшнего дня';
+        } else if (checkinDateObj && isDateAfterMax(checkinDateObj)) {
+            document.getElementById('checkinError').innerText = 'Дата заезда не может быть позже чем через 2 года';
+        } else {
+            document.getElementById('checkinError').innerText = '';
+        }
+        
+        if (!checkoutDateStr) {
+            document.getElementById('checkoutError').innerText = 'Дата выезда обязательна';
+        } else if (checkoutDateObj && isDateBeforeToday(checkoutDateObj)) {
+            document.getElementById('checkoutError').innerText = 'Дата выезда не может быть раньше сегодняшнего дня';
+        } else if (checkoutDateObj && isDateAfterMax(checkoutDateObj)) {
+            document.getElementById('checkoutError').innerText = 'Дата выезда не может быть позже чем через 2 года';
+        } else if (checkinDateObj && checkoutDateObj && checkoutDateObj <= checkinDateObj) {
+            document.getElementById('checkoutError').innerText = 'Дата выезда должна быть позже даты заезда';
+        } else {
+            document.getElementById('checkoutError').innerText = '';
+        }
+
+        // Проверка на наличие ошибок
+        if (firstNameErr || lastNameErr || phoneErr || emailErr || 
+            !checkinDateStr || !checkoutDateStr ||
+            (checkinDateObj && (isDateBeforeToday(checkinDateObj) || isDateAfterMax(checkinDateObj))) ||
+            (checkoutDateObj && (isDateBeforeToday(checkoutDateObj) || isDateAfterMax(checkoutDateObj))) ||
+            (checkinDateObj && checkoutDateObj && checkoutDateObj <= checkinDateObj)) {
+            return;
+        }
+
+        // Валидация пройдена успешно
+        const formattedCheckin = formatDateToDisplay(checkinDateStr);
+        const formattedCheckout = formatDateToDisplay(checkoutDateStr);
+        
+        showSuccessMessage(`🎉 Заявка на номер "${room?.category || 'выбранный'}" успешно отправлена! 
+            ${firstName} ${lastName}, с ${formattedCheckin} по ${formattedCheckout}. 
+            Мы свяжемся с вами для подтверждения.`);
+        
+        // Очистка формы
+        form.reset();
+        document.querySelectorAll('.error-msg').forEach(el => el.innerText = '');
+        
+        // Сброс значений календарей и их min/max атрибутов
+        checkinInput.value = '';
+        checkoutInput.value = '';
+        checkinInput.min = todayStr;
+        checkinInput.max = maxDateStr;
+        checkoutInput.min = todayStr;
+        checkoutInput.max = maxDateStr;
+    });
+    
+    // Дополнительная проверка при ручном вводе (для поддержки всех браузеров)
+    checkinInput.addEventListener('blur', function() {
+        const checkinDate = parseDateFromInput(checkinInput.value);
+        if (checkinDate && isDateBeforeToday(checkinDate)) {
+            document.getElementById('checkinError').innerText = 'Дата заезда не может быть раньше сегодняшнего дня';
+            checkinInput.value = '';
+        } else if (checkinDate && isDateAfterMax(checkinDate)) {
+            document.getElementById('checkinError').innerText = 'Дата заезда не может быть позже чем через 2 года';
+            checkinInput.value = '';
+        } else if (checkinDate) {
+            document.getElementById('checkinError').innerText = '';
+        }
+    });
+    
+    checkoutInput.addEventListener('blur', function() {
+        const checkoutDate = parseDateFromInput(checkoutInput.value);
+        const checkinDate = parseDateFromInput(checkinInput.value);
+        
+        if (checkoutDate && isDateBeforeToday(checkoutDate)) {
+            document.getElementById('checkoutError').innerText = 'Дата выезда не может быть раньше сегодняшнего дня';
+            checkoutInput.value = '';
+        } else if (checkoutDate && isDateAfterMax(checkoutDate)) {
+            document.getElementById('checkoutError').innerText = 'Дата выезда не может быть позже чем через 2 года';
+            checkoutInput.value = '';
+        } else if (checkinDate && checkoutDate && checkoutDate <= checkinDate) {
+            document.getElementById('checkoutError').innerText = 'Дата выезда должна быть позже даты заезда';
+            checkoutInput.value = '';
+        } else {
+            document.getElementById('checkoutError').innerText = '';
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Отель «Тихий дворик» - Номера</title>
+    <link rel="stylesheet" href="css/style1.css">
+</head>
+<body>
+
+<!-- ШАПКА с названием и слоганом слева -->
+<header class="header">
+    <div class="header-content">
+        <h1>🏨 ТИХИЙ ДВОРИК</h1>
+        <div class="slogan">Уют, где оживают воспоминания</div>
+    </div>
+</header>
+
+<div class="main-container">
+    <!-- Фильтр по категориям -->
+    <div class="filter-section">
+        <div class="filter-left">
+            <div class="filter-group">
+                <label>Категория номера</label>
+                <select id="categoryFilter">
+                    <option value="all">Все категории</option>
+                    <option value="Стандарт">Стандарт</option>
+                    <option value="Студия">Студия</option>
+                    <option value="Люкс">Люкс</option>
+                </select>
+            </div>
+            <div class="filter-buttons">
+                <button class="btn-primary" id="applyFilterBtn">Применить</button>
+                <button class="btn-secondary" id="resetFilterBtn">Сбросить фильтр</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сетка номеров (изначально 6 случайных, 3 в ряд) -->
+    <div id="roomsContainer" class="rooms-grid"></div>
+</div>
+
+<!-- ПОДВАЛ с контактами -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="contacts-block">
+            <h4>📞 Контакты</h4>
+            <p>📍 Адрес: г. Новосибирск, ул. Пушкина, д. 4</p>
+            <p>📞 Телефон: +7(495)123-45-67</p>
+            <p>✉️ E-mail: booking@tihiy-dvorik.ru</p>
+        </div>
+        <div class="worktime">
+            <h4>🕒 Режим работы</h4>
+            <p>Ежедневно: 09:00 – 21:00</p>
+            <p>Круглосуточная онлайн-поддержка</p>
+        </div>
+    </div>
+    <div class="footer-copy">© 2026 Отель «Тихий дворик»</div>
+</footer>
+
+<script>
+    // ---------- БАЗА ДАННЫХ НОМЕРОВ ----------
+    const allRooms = [
+        { id: 1, category: "Стандарт", price: 4800, image: "img/Horseka_Number2.jpg", features: ["Wi-Fi", "Кондиционер", "Холодильник"] },
+        { id: 2, category: "Студия", price: 6200, image: "img/ef1.jpeg", features: ["Wi-Fi", "Джакузи", "Мини-бар", "Халат"] },
+        { id: 3, category: "Люкс", price: 11200, image: "img/im0ages.jpeg", features: ["Спальня+гостиная", "Панорамное окно", "Шампанское"] },
+        { id: 4, category: "Люкс", price: 12800, image: "img/privilege-room-eiffel.jpg", features: ["Сауна в номере", "Терраса", "VIP-сервис"] },
+        { id: 5, category: "Студия", price: 8200, image: "img/imхages.jpeg", features: ["Игровая зона", "Кухня"] },
+        { id: 6, category: "Стандарт", price: 4500, image: "img/imakges.jpeg", features: ["Посудомойка", "Wi-Fi"] },
+        { id: 7, category: "Стандарт", price: 5600, image: "img/balkon-1.webp", features: ["Балкон", "Кофемашина"] },
+        { id: 8, category: "Люкс", price: 14500, image: "img/images.jpeg", features: ["С видом на озеро", "Фирменные завтраки"] }
+    ];
+
+    // Функция получения 6 случайных уникальных номеров
+    function getRandomRooms(arr, count = 6) {
+        const shuffled = [...arr];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, count);
+    }
+
+    let originalRandomRooms = [];   // последние 6 случайных номеров
+    let currentDisplayRooms = [];
+
+    // Рендер карточек номеров
+    function renderRooms(roomsArray) {
+        const container = document.getElementById('roomsContainer');
+        if (!roomsArray.length) {
+            container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; background:white; border-radius:28px;">😞 Нет номеров, соответствующих фильтру</div>`;
+            return;
+        }
+        container.innerHTML = roomsArray.map(room => `
+            <div class="room-card" data-id="${room.id}">
+                <div class="card-img" style="background-image: url('${room.image}'); background-size: cover;"></div>
+                <div class="card-content">
+                    <span class="room-category">${room.category}</span>
+                    <div class="room-price">${room.price.toLocaleString()} ₽ <span>/ сутки</span></div>
+                    <ul class="room-features">
+                        ${room.features.map(f => `<li>${f}</li>`).join('')}
+                    </ul>
+                    <a href="booking.html?room=${encodeURIComponent(JSON.stringify(room))}" class="btn-book">Забронировать</a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Инициализация: берем 6 случайных номеров
+    function initRandomList() {
+        originalRandomRooms = getRandomRooms(allRooms, 6);
+        currentDisplayRooms = [...originalRandomRooms];
+        renderRooms(currentDisplayRooms);
+        document.getElementById('categoryFilter').value = 'all';
+    }
+
+    // Применить фильтр по категории (фильтруем среди originalRandomRooms)
+    function applyFilter() {
+        const selectedCat = document.getElementById('categoryFilter').value;
+        if (selectedCat === 'all') {
+            currentDisplayRooms = [...originalRandomRooms];
+        } else {
+            currentDisplayRooms = originalRandomRooms.filter(room => room.category === selectedCat);
+        }
+        renderRooms(currentDisplayRooms);
+    }
+
+    function resetFilter() {
+        document.getElementById('categoryFilter').value = 'all';
+        currentDisplayRooms = [...originalRandomRooms];
+        renderRooms(currentDisplayRooms);
+    }
+
+    // Обработчики
+    document.getElementById('applyFilterBtn').addEventListener('click', applyFilter);
+    document.getElementById('resetFilterBtn').addEventListener('click', resetFilter);
+
+    // Запуск
+    initRandomList();
+</script>
+</body>
+</html>

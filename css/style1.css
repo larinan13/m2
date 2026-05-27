@@ -1,0 +1,245 @@
+* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ШАПКА - название и слоган слева */
+        .header {
+            background: linear-gradient(135deg, #1e3c2c 0%, #2a5a3a 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        .slogan {
+            font-size: 1rem;
+            margin-top: 0.3rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        /* основной контейнер - резиновый */
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* фильтры */
+        .filter-section {
+            background: white;
+            border-radius: 20px;
+            padding: 1.2rem 1.8rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 1.5rem;
+            justify-content: space-between;
+        }
+        .filter-left {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: flex-end;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 200px;
+        }
+        .filter-group label {
+            font-weight: 600;
+            color: #1e3c2c;
+            font-size: 0.9rem;
+        }
+        select, button {
+            padding: 0.7rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #ddd;
+            font-size: 0.95rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        select {
+            cursor: pointer;
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        .btn-primary {
+            background-color: #2a5a3a;
+            border: none;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-primary:hover {
+            background-color: #1e3c2c;
+            transform: scale(0.97);
+        }
+        .btn-secondary {
+            background-color: #e9ecef;
+            border: 1px solid #adb5bd;
+            color: #2c3e2f;
+        }
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        /* Сетка номеров: 3 в ряд (резиновая) */
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Адаптив: на планшетах 2 в ряд, на телефонах 1 */
+        @media (max-width: 900px) {
+            .rooms-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 580px) {
+            .rooms-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .room-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .room-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+        }
+        .card-img {
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            background-color: #d9e0e8;
+        }
+        .card-content {
+            padding: 1.2rem 1.3rem 1.3rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .room-category {
+            display: inline-block;
+            background: #e9f5eb;
+            color: #1e6b3b;
+            padding: 0.25rem 1rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            width: fit-content;
+            margin-bottom: 0.8rem;
+        }
+        .room-price {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #1e3c2c;
+            margin: 0.3rem 0;
+        }
+        .room-price span {
+            font-size: 0.9rem;
+            font-weight: normal;
+            color: #6c7a6c;
+        }
+        .room-features {
+            list-style: none;
+            margin: 0.8rem 0 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .room-features li {
+            background: #f1f3f5;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            color: #2c3e2f;
+        }
+        .btn-book {
+            margin-top: auto;
+            background-color: #ffb347;
+            border: none;
+            color: #2d2b1f;
+            font-weight: bold;
+            padding: 0.8rem;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+        }
+        .btn-book:hover {
+            background-color: #ff9f1c;
+            transform: scale(1.02);
+        }
+
+        /* подвал */
+        .footer {
+            background-color: #1a2a22;
+            color: #ececec;
+            padding: 2rem 2rem 1.2rem;
+            margin-top: 2rem;
+        }
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+        .contacts-block h4, .worktime h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+            color: #ffcd94;
+        }
+        .contacts-block p, .worktime p {
+            margin: 0.4rem 0;
+        }
+        .footer-copy {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
